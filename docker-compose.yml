@@ -1,0 +1,49 @@
+name: cartify-app
+
+services:
+  # 1. MySQL Database
+  mysql:
+    image: mysql:8.0
+    container_name: cartify-app-db-mysql # ⭐ CHANGED
+    restart: always
+    environment:
+      MYSQL_ROOT_PASSWORD: toor
+      MYSQL_DATABASE: ecommerce_db
+    ports:
+      - "3306:3306"
+    volumes:
+      - cartify-db-data:/var/lib/mysql
+
+  # 2. Spring Boot Backend
+  backend:
+    image: cartify-app-backend:latest
+    build: 
+      context: . 
+      dockerfile: Dockerfile
+    container_name: cartify-app-backend # ⭐ CHANGED
+    restart: always
+    ports:
+      - "8080:8080"
+    environment:
+      - SPRING_DATASOURCE_URL=jdbc:mysql://mysql:3306/ecommerce_db?allowPublicKeyRetrieval=true&useSSL=false
+      - SPRING_DATASOURCE_USERNAME=root
+      - SPRING_DATASOURCE_PASSWORD=toor
+    depends_on:
+      - mysql
+
+  # 3. React Frontend
+  frontend:
+    image: cartify-app-frontend:latest
+    build:
+      context: ../cartify-app-frontend 
+      dockerfile: Dockerfile
+    container_name: cartify-app-frontend # ⭐ CHANGED
+    restart: always
+    ports:
+      - "3000:3000"
+    depends_on:
+      - backend
+
+volumes:
+  cartify-db-data:
+    name: cartify-app-mysql-volume

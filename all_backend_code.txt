@@ -1,0 +1,3053 @@
+================================================================================ 
+FILE: pom.xml 
+================================================================================ 
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+	xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+	xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+	<modelVersion>4.0.0</modelVersion>
+	<parent>
+		<groupId>org.springframework.boot</groupId>
+		<artifactId>spring-boot-starter-parent</artifactId>
+<!--		<version>4.0.3</version> -->
+		<version>3.3.5</version>
+		<relativePath /> <!-- lookup parent from repository -->
+	</parent>
+	<groupId>com.demo.api</groupId>
+	<artifactId>cartify-app-backend</artifactId>
+	<version>0.0.1-SNAPSHOT</version>
+	<name>cartify-app-backend</name>
+	<description>cartify-app-backend project</description>
+	<url />
+	<licenses>
+		<license />
+	</licenses>
+	<developers>
+		<developer />
+	</developers>
+	<scm>
+		<connection />
+		<developerConnection />
+		<tag />
+		<url />
+	</scm>
+	<properties>
+		<java.version>17</java.version>
+	</properties>
+	<dependencies>
+		<dependency>
+			<groupId>org.springframework.boot</groupId>
+			<artifactId>spring-boot-starter-web</artifactId>
+		</dependency>
+
+		<dependency>
+			<groupId>org.springdoc</groupId>
+			<artifactId>springdoc-openapi-starter-webmvc-ui</artifactId>
+			<version>2.5.0</version>
+		</dependency>
+
+		<dependency>
+			<groupId>org.springframework.boot</groupId>
+			<artifactId>spring-boot-starter-actuator</artifactId>
+		</dependency>
+
+
+		<dependency>
+			<groupId>org.springframework.boot</groupId>
+			<artifactId>spring-boot-starter-test</artifactId>
+			<scope>test</scope>
+		</dependency>
+
+		<dependency>
+			<groupId>org.springframework.boot</groupId>
+			<artifactId>spring-boot-starter-data-jpa</artifactId>
+		</dependency>
+
+		<dependency>
+			<groupId>org.projectlombok</groupId>
+			<artifactId>lombok</artifactId>
+		</dependency>
+
+		<dependency>
+			<groupId>org.springframework.boot</groupId>
+			<artifactId>spring-boot-starter-data-redis</artifactId>
+		</dependency>
+
+		<dependency>
+			<groupId>org.springframework.boot</groupId>
+			<artifactId>spring-boot-starter-validation</artifactId>
+		</dependency>
+
+		<!-- Source:
+		https://mvnrepository.com/artifact/com.mysql/mysql-connector-j -->
+		<dependency>
+			<groupId>com.mysql</groupId>
+			<artifactId>mysql-connector-j</artifactId>
+			<scope>compile</scope>
+		</dependency>
+
+		<!-- JWT API -->
+		<dependency>
+			<groupId>io.jsonwebtoken</groupId>
+			<artifactId>jjwt-api</artifactId>
+			<version>0.11.5</version>
+		</dependency>
+
+		<!-- JWT Implementation -->
+		<dependency>
+			<groupId>io.jsonwebtoken</groupId>
+			<artifactId>jjwt-impl</artifactId>
+			<version>0.11.5</version>
+			<scope>runtime</scope>
+		</dependency>
+
+		<!-- JWT Jackson serializer -->
+		<dependency>
+			<groupId>io.jsonwebtoken</groupId>
+			<artifactId>jjwt-jackson</artifactId>
+			<version>0.11.5</version>
+			<scope>runtime</scope>
+		</dependency>
+
+
+		<dependency>
+			<groupId>org.springframework.boot</groupId>
+			<artifactId>spring-boot-starter-security</artifactId>
+		</dependency>
+
+	</dependencies>
+
+	<build>
+		<plugins>
+			<plugin>
+				<groupId>org.springframework.boot</groupId>
+				<artifactId>spring-boot-maven-plugin</artifactId>
+			</plugin>
+		</plugins>
+	</build>
+
+</project>
+ 
+ 
+================================================================================ 
+FILE: C:\Users\manem\OneDrive\Desktop\workspace\cartify-app-backend\src\main\java\com\smartecart\SmartEcommerceCartManagementSystemApplication.java 
+================================================================================ 
+package com.smartecart;
+
+import org.springframework.boot.SpringApplication;
+import org.springframework.boot.autoconfigure.SpringBootApplication;
+import org.springframework.scheduling.annotation.EnableScheduling;
+
+@SpringBootApplication
+@EnableScheduling
+public class SmartEcommerceCartManagementSystemApplication {
+
+	public static void main(String[] args) {
+		SpringApplication.run(SmartEcommerceCartManagementSystemApplication.class, args);
+	}
+
+}
+ 
+ 
+================================================================================ 
+FILE: C:\Users\manem\OneDrive\Desktop\workspace\cartify-app-backend\src\main\java\com\smartecart\config\CorsConfig.java 
+================================================================================ 
+package com.smartecart.config;
+
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
+import org.springframework.web.cors.CorsConfiguration;
+import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
+import org.springframework.web.filter.CorsFilter;
+
+@Configuration
+public class CorsConfig {
+
+    @Bean
+    public CorsFilter corsFilter() {
+        UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
+        CorsConfiguration config = new CorsConfiguration();
+        
+        config.setAllowCredentials(true); // Allows the token to be sent
+        config.addAllowedOrigin("http://localhost:3000"); // Your React app
+        config.addAllowedHeader("*"); // Allow all headers (including Authorization)
+        config.addAllowedMethod("*"); // Allow GET, POST, PUT, DELETE, OPTIONS
+        
+        source.registerCorsConfiguration("/**", config);
+        return new CorsFilter(source);
+    }
+} 
+ 
+================================================================================ 
+FILE: C:\Users\manem\OneDrive\Desktop\workspace\cartify-app-backend\src\main\java\com\smartecart\config\RedisConfig.java 
+================================================================================ 
+package com.smartecart.config;
+
+import java.time.Duration;
+
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
+import org.springframework.cache.CacheManager;
+import org.springframework.cache.annotation.CachingConfigurer;
+import org.springframework.cache.annotation.EnableCaching;
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
+
+import org.springframework.data.redis.cache.RedisCacheConfiguration;
+import org.springframework.data.redis.cache.RedisCacheManager;
+import org.springframework.data.redis.connection.RedisConnectionFactory;
+import org.springframework.data.redis.serializer.GenericJackson2JsonRedisSerializer;
+import org.springframework.data.redis.serializer.RedisSerializationContext;
+
+@Configuration
+@EnableCaching
+//THE MAGIC SWITCH: This class only exists if property is true
+@ConditionalOnProperty(name = "cart.redis.enabled", havingValue = "true", matchIfMissing = false)
+public class RedisConfig implements CachingConfigurer{
+
+    @Bean
+    public CacheManager cacheManager(RedisConnectionFactory connectionFactory) {
+
+        RedisCacheConfiguration config = RedisCacheConfiguration.defaultCacheConfig()
+                .entryTtl(Duration.ofMinutes(30))
+                .disableCachingNullValues()
+                .serializeValuesWith(
+                        RedisSerializationContext.SerializationPair
+                                .fromSerializer(new GenericJackson2JsonRedisSerializer())
+                );
+
+        return RedisCacheManager.builder(connectionFactory)
+                .cacheDefaults(config)
+                .build();
+    }
+} 
+ 
+================================================================================ 
+FILE: C:\Users\manem\OneDrive\Desktop\workspace\cartify-app-backend\src\main\java\com\smartecart\controller\AdminController.java 
+================================================================================ 
+package com.smartecart.controller;
+
+import java.util.List;
+import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.web.bind.annotation.*;
+
+import com.smartecart.dtos.OrderResponse;
+import com.smartecart.dtos.ProductDTO;
+import com.smartecart.dtos.UserDTO;
+import com.smartecart.entity.OrderStatus;
+import com.smartecart.service.AdminService;
+
+import lombok.RequiredArgsConstructor;
+
+@RestController
+@RequestMapping("/admin")
+@RequiredArgsConstructor
+@PreAuthorize("hasRole('ADMIN')")
+public class AdminController {
+
+	private final AdminService adminService;
+
+	@GetMapping("/orders")
+	public ResponseEntity<List<OrderResponse>> getOrders() {
+		return ResponseEntity.ok(adminService.getAllOrders());
+	}
+
+	@PutMapping("/orders/{id}/status")
+	public ResponseEntity<OrderResponse> updateOrderStatus(@PathVariable Long id, @RequestParam OrderStatus status) {
+		return ResponseEntity.ok(adminService.updateOrderStatus(id, status));
+	}
+
+	@GetMapping("/users")
+	public ResponseEntity<List<UserDTO>> getUsers() {
+		return ResponseEntity.ok(adminService.getAllUsers());
+	}
+
+	@GetMapping("/low-stock")
+	public ResponseEntity<List<ProductDTO>> getLowStock() {
+		return ResponseEntity.ok(adminService.getLowStockProducts());
+	}
+
+	@GetMapping("/revenue")
+	public ResponseEntity<Double> getRevenue() {
+		return ResponseEntity.ok(adminService.getTotalRevenue());
+	}
+} 
+ 
+================================================================================ 
+FILE: C:\Users\manem\OneDrive\Desktop\workspace\cartify-app-backend\src\main\java\com\smartecart\controller\AuthController.java 
+================================================================================ 
+package com.smartecart.controller;
+
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+
+import com.smartecart.dtos.AuthResponse;
+import com.smartecart.dtos.LoginRequest;
+import com.smartecart.dtos.RegisterRequest;
+import com.smartecart.service.AuthService;
+import com.smartecart.service.TokenBlacklistService;
+
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.validation.Valid;
+import lombok.RequiredArgsConstructor;
+
+@RestController
+@RequestMapping("/auth")
+@RequiredArgsConstructor
+public class AuthController {
+
+	private final AuthService authService;
+	
+	private final TokenBlacklistService tokenBlacklistService;
+
+	@PostMapping("/register")
+	public AuthResponse register(@Valid @RequestBody RegisterRequest request) {
+
+		String token = authService.register(request);
+
+		return new AuthResponse(token);
+	}
+
+	@PostMapping("/login")
+	public AuthResponse login(@Valid @RequestBody LoginRequest request) {
+
+		String token = authService.login(request);
+
+		return new AuthResponse(token);
+	}
+	
+	@PostMapping("/logout")
+	public ResponseEntity<String> logout(HttpServletRequest request) {
+
+	    String header = request.getHeader("Authorization");
+
+	    if (header != null && header.startsWith("Bearer ")) {
+
+	        String token = header.substring(7);
+
+	        tokenBlacklistService.blacklistToken(token);
+	    }
+
+	    return ResponseEntity.ok("Logged out successfully");
+	}
+}
+ 
+ 
+================================================================================ 
+FILE: C:\Users\manem\OneDrive\Desktop\workspace\cartify-app-backend\src\main\java\com\smartecart\controller\CartController.java 
+================================================================================ 
+package com.smartecart.controller;
+
+import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.security.core.userdetails.UserDetails;
+import org.springframework.web.bind.annotation.*;
+
+import com.smartecart.dtos.CartRequest;
+import com.smartecart.service.CartService;
+
+import lombok.RequiredArgsConstructor;
+
+@RestController
+@RequestMapping("/cart")
+@RequiredArgsConstructor
+public class CartController {
+
+	private final CartService cartService;
+
+	@PostMapping
+	public ResponseEntity<?> addCart(@AuthenticationPrincipal UserDetails user, @RequestBody CartRequest request) {
+		return ResponseEntity.ok(cartService.addToCart(user.getUsername(), request));
+	}
+
+	@GetMapping
+	public ResponseEntity<?> getCart(@AuthenticationPrincipal UserDetails user) {
+		return ResponseEntity.ok(cartService.getCartResponse(user.getUsername()));
+	}
+
+	// ⭐ NEW: PUT mapping for adjusting quantity
+	@PutMapping("/{productId}")
+	public ResponseEntity<?> updateCartQuantity(@AuthenticationPrincipal UserDetails user, @PathVariable Long productId,
+			@RequestParam int quantity) {
+		return ResponseEntity.ok(cartService.updateItemQuantity(user.getUsername(), productId, quantity));
+	}
+
+	// ⭐ NEW: DELETE mapping for removing an item
+	@DeleteMapping("/{productId}")
+	public ResponseEntity<?> removeCartItem(@AuthenticationPrincipal UserDetails user, @PathVariable Long productId) {
+		return ResponseEntity.ok(cartService.removeCartItem(user.getUsername(), productId));
+	}
+} 
+ 
+================================================================================ 
+FILE: C:\Users\manem\OneDrive\Desktop\workspace\cartify-app-backend\src\main\java\com\smartecart\controller\OrderController.java 
+================================================================================ 
+package com.smartecart.controller;
+
+import java.util.List;
+
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.security.core.userdetails.UserDetails;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+
+import com.smartecart.dtos.OrderResponse;
+import com.smartecart.service.OrderService;
+
+import lombok.RequiredArgsConstructor;
+
+@RestController
+@RequestMapping("/orders")
+@RequiredArgsConstructor
+public class OrderController {
+
+    private final OrderService orderService;
+
+    @PostMapping
+    public OrderResponse placeOrder(@AuthenticationPrincipal UserDetails user){
+        return orderService.placeOrder(user.getUsername());
+    }
+
+    // ⭐ NEW: Process order from locked reservations
+    @PostMapping("/from-reservations")
+    public OrderResponse placeOrderFromReservations(
+            @AuthenticationPrincipal UserDetails user, 
+            @RequestBody List<Long> reservationIds) {
+        return orderService.placeOrderFromReservations(user.getUsername(), reservationIds);
+    }
+
+    @GetMapping
+    public List<OrderResponse> getOrders(@AuthenticationPrincipal UserDetails user){
+        return orderService.getOrders(user.getUsername());
+    }
+
+    @PutMapping("/{orderId}/cancel")
+    public OrderResponse cancelOrder(@AuthenticationPrincipal UserDetails user, @PathVariable Long orderId) {
+        return orderService.cancelMyOrder(user.getUsername(), orderId);
+    }
+} 
+ 
+================================================================================ 
+FILE: C:\Users\manem\OneDrive\Desktop\workspace\cartify-app-backend\src\main\java\com\smartecart\controller\ProductController.java 
+================================================================================ 
+package com.smartecart.controller;
+
+import java.util.List;
+import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.security.core.userdetails.UserDetails;
+import org.springframework.web.bind.annotation.*;
+
+import com.smartecart.dtos.ProductDTO;
+import com.smartecart.dtos.ReviewRequest;
+import com.smartecart.entity.Category;
+import com.smartecart.service.ProductService;
+
+import jakarta.validation.Valid;
+import lombok.RequiredArgsConstructor;
+
+@RestController
+@RequestMapping("/products")
+@RequiredArgsConstructor
+public class ProductController {
+
+	private final ProductService productService;
+
+	@GetMapping
+	public ResponseEntity<List<ProductDTO>> getProducts() {
+		return ResponseEntity.ok(productService.getAllProducts());
+	}
+
+	@GetMapping("/{id}")
+	public ResponseEntity<ProductDTO> getProduct(@PathVariable Long id) {
+		return ResponseEntity.ok(productService.getProductById(id));
+	}
+
+	@GetMapping("/category/{category}")
+	public ResponseEntity<List<ProductDTO>> getProductsByCategory(@PathVariable Category category) {
+		return ResponseEntity.ok(productService.getProductsByCategory(category));
+	}
+
+	@PostMapping
+	@PreAuthorize("hasRole('ADMIN')")
+	public ResponseEntity<ProductDTO> addProduct(@Valid @RequestBody ProductDTO productDto) {
+		return ResponseEntity.status(201).body(productService.addProduct(productDto));
+	}
+
+	@PutMapping("/{id}")
+	@PreAuthorize("hasRole('ADMIN')")
+	public ResponseEntity<ProductDTO> update(@PathVariable Long id, @Valid @RequestBody ProductDTO productDto) {
+		return ResponseEntity.ok(productService.updateProduct(id, productDto));
+	}
+
+	@DeleteMapping("/{id}")
+	@PreAuthorize("hasRole('ADMIN')")
+	public ResponseEntity<String> delete(@PathVariable Long id) {
+		productService.deleteProduct(id);
+		return ResponseEntity.ok("Product deleted successfully");
+	}
+
+	@GetMapping("/search")
+	public ResponseEntity<List<ProductDTO>> search(@RequestParam String keyword) {
+		return ResponseEntity.ok(productService.searchProducts(keyword));
+	}
+
+	// Reviews remain unchanged (they are already fine!)
+	@PostMapping("/{id}/reviews")
+	public ResponseEntity<?> addReview(@PathVariable Long id, @AuthenticationPrincipal UserDetails user,
+			@RequestBody ReviewRequest req) {
+		return ResponseEntity.ok(productService.addReview(id, user.getUsername(), req));
+	}
+
+	@GetMapping("/{id}/reviews")
+	public ResponseEntity<?> getReviews(@PathVariable Long id) {
+		return ResponseEntity.ok(productService.getReviews(id));
+	}
+} 
+ 
+================================================================================ 
+FILE: C:\Users\manem\OneDrive\Desktop\workspace\cartify-app-backend\src\main\java\com\smartecart\controller\ReservationController.java 
+================================================================================ 
+package com.smartecart.controller;
+
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.security.core.userdetails.UserDetails;
+import org.springframework.web.bind.annotation.*;
+
+import com.smartecart.entity.InventoryReservation;
+import com.smartecart.service.InventoryReservationService;
+import com.smartecart.repository.UserRepository;
+
+import lombok.RequiredArgsConstructor;
+
+@RestController
+@RequestMapping("/reservations")
+@RequiredArgsConstructor
+public class ReservationController {
+
+    private final InventoryReservationService reservationService;
+    private final UserRepository userRepository;
+
+    @PostMapping("/{productId}")
+    public InventoryReservation reserve(
+            @AuthenticationPrincipal UserDetails user,
+            @PathVariable Long productId,
+            @RequestParam int qty){
+
+        Long userId = userRepository.findByUsername(user.getUsername())
+                .orElseThrow().getId();
+
+        return reservationService.reserve(userId, productId, qty);
+    }
+
+    @PostMapping("/{id}/confirm")
+    public String confirm(@PathVariable Long id){
+
+        reservationService.confirmReservation(id);
+
+        return "Reservation confirmed";
+    }
+
+    @PostMapping("/{id}/cancel")
+    public String cancel(@PathVariable Long id){
+
+        reservationService.cancelReservation(id);
+
+        return "Reservation cancelled";
+    }
+} 
+ 
+================================================================================ 
+FILE: C:\Users\manem\OneDrive\Desktop\workspace\cartify-app-backend\src\main\java\com\smartecart\controller\UserController.java 
+================================================================================ 
+package com.smartecart.controller;
+
+import java.time.LocalDateTime;
+import java.util.Map;
+
+import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.security.core.userdetails.UserDetails;
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.web.bind.annotation.*;
+
+import com.smartecart.entity.User;
+import com.smartecart.repository.UserRepository;
+
+import lombok.RequiredArgsConstructor;
+
+@RestController
+@RequestMapping("/users")
+@RequiredArgsConstructor
+public class UserController {
+
+    private final UserRepository userRepository;
+    private final PasswordEncoder passwordEncoder;
+
+    @GetMapping("/me")
+    public ResponseEntity<?> getMyProfile(@AuthenticationPrincipal UserDetails userDetails) {
+        User user = userRepository.findByUsername(userDetails.getUsername())
+                .orElseThrow(() -> new RuntimeException("User not found"));
+        
+        // ⭐ NEW: Return address and phone
+        return ResponseEntity.ok(Map.of(
+            "username", user.getUsername(),
+            "role", user.getRole().name().replace("ROLE_", ""),
+            "address", user.getAddress() != null ? user.getAddress() : "",
+            "phone", user.getPhone() != null ? user.getPhone() : ""
+        ));
+    }
+
+    // ⭐ NEW: Endpoint to update profile details
+    @PutMapping("/me/profile")
+    public ResponseEntity<?> updateProfile(
+            @AuthenticationPrincipal UserDetails userDetails,
+            @RequestBody Map<String, String> request) {
+        
+        User user = userRepository.findByUsername(userDetails.getUsername())
+                .orElseThrow(() -> new RuntimeException("User not found"));
+
+        user.setAddress(request.get("address"));
+        user.setPhone(request.get("phone"));
+        userRepository.save(user);
+
+        return ResponseEntity.ok(Map.of("message", "Profile updated successfully"));
+    }
+
+    @PutMapping("/me/password")
+    public ResponseEntity<?> changePassword(
+            @AuthenticationPrincipal UserDetails userDetails,
+            @RequestBody Map<String, String> request) {
+        
+        User user = userRepository.findByUsername(userDetails.getUsername())
+                .orElseThrow(() -> new RuntimeException("User not found"));
+
+        String oldPassword = request.get("oldPassword");
+        String newPassword = request.get("newPassword");
+
+        if (!passwordEncoder.matches(oldPassword, user.getPassword())) {
+            return ResponseEntity.badRequest().body(Map.of("error", "Incorrect current password"));
+        }
+
+        user.setPassword(passwordEncoder.encode(newPassword));
+        userRepository.save(user);
+
+        return ResponseEntity.ok(Map.of("message", "Password updated successfully"));
+    }
+
+    @PostMapping("/ping")
+    public ResponseEntity<?> pingActivity(@AuthenticationPrincipal UserDetails userDetails) {
+        if (userDetails != null) {
+            userRepository.findByUsername(userDetails.getUsername()).ifPresent(user -> {
+                user.setLastActive(LocalDateTime.now());
+                userRepository.save(user);
+            });
+        }
+        return ResponseEntity.ok().build();
+    }
+} 
+ 
+================================================================================ 
+FILE: C:\Users\manem\OneDrive\Desktop\workspace\cartify-app-backend\src\main\java\com\smartecart\controller\WishlistController.java 
+================================================================================ 
+package com.smartecart.controller;
+
+import java.util.List;
+
+import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.security.core.userdetails.UserDetails;
+import org.springframework.web.bind.annotation.*;
+
+import com.smartecart.dtos.WishlistItemDTO;
+import com.smartecart.service.WishlistService;
+
+import lombok.RequiredArgsConstructor;
+
+@RestController
+@RequestMapping("/wishlist")
+@RequiredArgsConstructor
+public class WishlistController {
+
+    private final WishlistService wishlistService;
+
+    @PostMapping("/{productId}")
+    public ResponseEntity<WishlistItemDTO> add(
+            @AuthenticationPrincipal UserDetails user,
+            @PathVariable Long productId){
+
+        return ResponseEntity.ok(wishlistService.addToWishlist(user.getUsername(), productId));
+    }
+
+    @GetMapping
+    public ResponseEntity<List<WishlistItemDTO>> get(
+            @AuthenticationPrincipal UserDetails user){
+
+        return ResponseEntity.ok(wishlistService.getWishlist(user.getUsername()));
+    }
+
+    @DeleteMapping("/{id}")
+    public ResponseEntity<String> remove(@AuthenticationPrincipal UserDetails user,
+    		@PathVariable Long id){
+
+    	wishlistService.removeFromWishlist(user.getUsername(), id);
+        return ResponseEntity.ok("Removed from wishlist");
+    }
+} 
+ 
+================================================================================ 
+FILE: C:\Users\manem\OneDrive\Desktop\workspace\cartify-app-backend\src\main\java\com\smartecart\dtos\AuthResponse.java 
+================================================================================ 
+package com.smartecart.dtos;
+
+import lombok.AllArgsConstructor;
+import lombok.Data;
+
+@Data
+@AllArgsConstructor
+public class AuthResponse {
+
+	private String token;
+
+}
+ 
+ 
+================================================================================ 
+FILE: C:\Users\manem\OneDrive\Desktop\workspace\cartify-app-backend\src\main\java\com\smartecart\dtos\CartRequest.java 
+================================================================================ 
+package com.smartecart.dtos;
+
+import jakarta.validation.constraints.Min;
+import jakarta.validation.constraints.NotNull;
+import lombok.Data;
+
+@Data
+public class CartRequest {
+
+	//user can access other cart
+//    @NotNull
+//    private Long userId;
+
+    @NotNull
+    private Long productId;
+
+    @Min(1)
+    private int quantity;
+} 
+ 
+================================================================================ 
+FILE: C:\Users\manem\OneDrive\Desktop\workspace\cartify-app-backend\src\main\java\com\smartecart\dtos\CartResponse.java 
+================================================================================ 
+package com.smartecart.dtos;
+
+import java.util.List;
+
+import lombok.AllArgsConstructor;
+import lombok.Data;
+import lombok.NoArgsConstructor;
+
+@Data
+@NoArgsConstructor
+@AllArgsConstructor
+public class CartResponse {
+
+    private String username;
+
+    private List<CartItemDTO> items;
+
+    private double grandTotal;
+
+    @Data
+    @AllArgsConstructor
+    @NoArgsConstructor
+    public static class CartItemDTO {
+
+        private Long productId;
+        private String productName;
+        private int quantity;
+        private double price;
+        private double subTotal;
+    }
+} 
+ 
+================================================================================ 
+FILE: C:\Users\manem\OneDrive\Desktop\workspace\cartify-app-backend\src\main\java\com\smartecart\dtos\LoginRequest.java 
+================================================================================ 
+package com.smartecart.dtos;
+
+import jakarta.validation.constraints.NotBlank;
+import lombok.Data;
+
+@Data
+public class LoginRequest {
+
+	@NotBlank
+	private String username;
+
+	@NotBlank
+	private String password;
+}
+ 
+ 
+================================================================================ 
+FILE: C:\Users\manem\OneDrive\Desktop\workspace\cartify-app-backend\src\main\java\com\smartecart\dtos\OrderItemDTO.java 
+================================================================================ 
+package com.smartecart.dtos;
+
+import lombok.Data;
+
+@Data
+public class OrderItemDTO {
+    private String productName;
+    private Integer quantity;
+    private Double unitPrice;
+    
+    
+} 
+ 
+================================================================================ 
+FILE: C:\Users\manem\OneDrive\Desktop\workspace\cartify-app-backend\src\main\java\com\smartecart\dtos\OrderResponse.java 
+================================================================================ 
+package com.smartecart.dtos;
+
+import java.time.LocalDateTime;
+import java.util.List;
+
+import lombok.Data;
+
+@Data
+public class OrderResponse {
+    private Long orderId;
+    private Long userId; // ⭐ ADDED: Required for Admin Dashboard filtering
+    private String status;
+    private Double totalAmount;
+    private LocalDateTime createdAt;
+    private String shippingAddress;
+    private String phone;
+    
+    private List<OrderItemDTO> items;
+} 
+ 
+================================================================================ 
+FILE: C:\Users\manem\OneDrive\Desktop\workspace\cartify-app-backend\src\main\java\com\smartecart\dtos\ProductDTO.java 
+================================================================================ 
+package com.smartecart.dtos;
+
+import java.io.Serializable; // ⭐ Import this
+import com.smartecart.entity.Category;
+import jakarta.validation.constraints.Min;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
+import lombok.Data;
+
+@Data
+public class ProductDTO implements Serializable { // ⭐ Add implements Serializable
+    private static final long serialVersionUID = 1L; // ⭐ Good practice
+
+    private Long id;
+    
+    @NotBlank(message = "Product name is required")
+    private String name;
+    
+    private String description;
+    
+    @Min(value = 0, message = "Price cannot be negative")
+    private double price;
+    
+    @Min(value = 0, message = "Quantity cannot be negative")
+    private int quantity;
+    
+    private String imageUrl;
+    
+    @NotNull(message = "Category is required")
+    private Category category;
+} 
+ 
+================================================================================ 
+FILE: C:\Users\manem\OneDrive\Desktop\workspace\cartify-app-backend\src\main\java\com\smartecart\dtos\RegisterRequest.java 
+================================================================================ 
+package com.smartecart.dtos;
+
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Size;
+import lombok.Data;
+
+@Data
+public class RegisterRequest {
+
+    @NotBlank
+    private String username;
+
+    @NotBlank
+    @Size(min = 1, message = "Password must be at least 1 characters")
+    private String password;
+} 
+ 
+================================================================================ 
+FILE: C:\Users\manem\OneDrive\Desktop\workspace\cartify-app-backend\src\main\java\com\smartecart\dtos\ReviewRequest.java 
+================================================================================ 
+package com.smartecart.dtos;
+
+import lombok.Data;
+
+@Data
+public class ReviewRequest {
+    private int rating;
+    private String comment;
+} 
+ 
+================================================================================ 
+FILE: C:\Users\manem\OneDrive\Desktop\workspace\cartify-app-backend\src\main\java\com\smartecart\dtos\ReviewResponse.java 
+================================================================================ 
+package com.smartecart.dtos;
+
+import lombok.Data;
+import java.time.LocalDateTime;
+
+@Data
+public class ReviewResponse {
+    private Long id;
+    private String username;
+    private int rating;
+    private String comment;
+    private LocalDateTime createdAt;
+} 
+ 
+================================================================================ 
+FILE: C:\Users\manem\OneDrive\Desktop\workspace\cartify-app-backend\src\main\java\com\smartecart\dtos\UserDTO.java 
+================================================================================ 
+package com.smartecart.dtos;
+
+import lombok.Data;
+import java.time.LocalDateTime;
+
+@Data
+public class UserDTO {
+    private Long id;
+    private String username;
+    private String role;
+    private LocalDateTime lastActive;
+    private String address;
+    private String phone;
+} 
+ 
+================================================================================ 
+FILE: C:\Users\manem\OneDrive\Desktop\workspace\cartify-app-backend\src\main\java\com\smartecart\dtos\WishlistItemDTO.java 
+================================================================================ 
+package com.smartecart.dtos;
+
+import lombok.Data;
+
+@Data
+public class WishlistItemDTO {
+    private Long id;
+    private ProductDTO product;
+} 
+ 
+================================================================================ 
+FILE: C:\Users\manem\OneDrive\Desktop\workspace\cartify-app-backend\src\main\java\com\smartecart\entity\BlacklistedToken.java 
+================================================================================ 
+package com.smartecart.entity;
+
+import java.time.LocalDateTime;
+
+import jakarta.persistence.Entity;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.Id;
+import lombok.Data;
+
+@Entity
+@Data
+public class BlacklistedToken {
+
+    @Id
+    @GeneratedValue
+    private Long id;
+
+    private String token;
+
+    private LocalDateTime expiryDate;
+}
+ 
+ 
+================================================================================ 
+FILE: C:\Users\manem\OneDrive\Desktop\workspace\cartify-app-backend\src\main\java\com\smartecart\entity\CartItem.java 
+================================================================================ 
+package com.smartecart.entity;
+
+import jakarta.persistence.Entity;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.ManyToOne;
+import lombok.Data;
+
+@Entity
+@Data
+public class CartItem {
+
+	@Id
+	@GeneratedValue(strategy = GenerationType.IDENTITY)
+	private Long id;
+
+	@ManyToOne
+	private User user;
+
+	@ManyToOne
+	private Product product;
+
+	private int quantity;
+} 
+ 
+================================================================================ 
+FILE: C:\Users\manem\OneDrive\Desktop\workspace\cartify-app-backend\src\main\java\com\smartecart\entity\Category.java 
+================================================================================ 
+
+package com.smartecart.entity;
+
+public enum Category {
+
+	// 💻 TECHNOLOGY & GADGETS
+    ELECTRONICS,
+    MOBILE,
+    LAPTOPS_COMPUTERS,
+    ACCESSORIES,
+    
+    // 🏠 HOME & LIVING
+    HOME_APPLIANCES,
+    FURNITURE,
+    KITCHENWARE,
+    DECOR_GARDEN,
+    
+    // 👕 FASHION & LIFESTYLE
+    FASHION,
+    FOOTWEAR,
+    WATCHES_JEWELRY,
+    BEAUTY_PERSONAL_CARE,
+    
+    // 🧸 KIDS & LEISURE
+    TOYS,
+    GAMES,
+    SPORTS_FITNESS,
+    OUTDOOR_EQUIPMENT,
+    
+    // 📚 MEDIA & OFFICE
+    BOOKS,
+    STATIONERY,
+    OFFICE_SUPPLIES,
+    
+    // 🍎 GROCERY & WELLNESS
+    GROCERY,
+    HEALTH_SUPPLEMENTS,
+    PET_SUPPLIES,
+    
+    // 🚗 AUTOMOTIVE
+    AUTO_PARTS_ACCESSORIES
+
+} 
+ 
+================================================================================ 
+FILE: C:\Users\manem\OneDrive\Desktop\workspace\cartify-app-backend\src\main\java\com\smartecart\entity\InventoryReservation.java 
+================================================================================ 
+package com.smartecart.entity;
+
+import java.time.LocalDateTime;
+
+import jakarta.persistence.*;
+import lombok.Data;
+
+@Entity
+@Data
+public class InventoryReservation {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+
+    private Long userId;
+
+    @ManyToOne
+    private Product product;
+
+    private int quantity;
+
+    @Enumerated(EnumType.STRING)
+    private ReservationStatus status;
+
+    private LocalDateTime reservedAt;
+
+    private LocalDateTime expiryTime;
+}
+ 
+ 
+================================================================================ 
+FILE: C:\Users\manem\OneDrive\Desktop\workspace\cartify-app-backend\src\main\java\com\smartecart\entity\Order.java 
+================================================================================ 
+package com.smartecart.entity;
+
+import java.time.LocalDateTime;
+import java.util.List;
+
+import com.fasterxml.jackson.annotation.JsonManagedReference;
+import jakarta.persistence.*;
+import lombok.Data;
+
+@Entity
+@Data
+@Table(name = "orders")
+public class Order {
+
+    @Id
+    @GeneratedValue
+    private Long id;
+
+    private Long userId;
+
+    private double totalAmount;
+
+    private LocalDateTime createdAt;
+
+    @Enumerated(EnumType.STRING)
+    private OrderStatus status;
+
+    // ⭐ NEW: Hardcode the address on the order so it doesn't change if the user updates their profile later
+    private String shippingAddress;
+    private String phone;
+
+    @OneToMany(mappedBy = "order", cascade = CascadeType.ALL)
+    @JsonManagedReference    
+    private List<OrderItem> items;
+} 
+ 
+================================================================================ 
+FILE: C:\Users\manem\OneDrive\Desktop\workspace\cartify-app-backend\src\main\java\com\smartecart\entity\OrderItem.java 
+================================================================================ 
+package com.smartecart.entity;
+
+import com.fasterxml.jackson.annotation.JsonBackReference;
+
+import jakarta.persistence.Entity;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
+import lombok.Data;
+
+@Entity
+@Data
+public class OrderItem {
+
+	@Id
+	@GeneratedValue
+	private Long id;
+
+	@ManyToOne
+	private Product product;
+
+	private int quantity;
+
+	private double price;
+
+	@ManyToOne
+	@JoinColumn(name = "order_id")
+	@JsonBackReference // This is the "back" part that will be ignored during serialization
+	private Order order;
+} 
+ 
+================================================================================ 
+FILE: C:\Users\manem\OneDrive\Desktop\workspace\cartify-app-backend\src\main\java\com\smartecart\entity\OrderStatus.java 
+================================================================================ 
+package com.smartecart.entity;
+
+public enum OrderStatus {
+
+    CREATED,
+    SHIPPED,
+    DELIVERED,
+    CANCELLED
+} 
+ 
+================================================================================ 
+FILE: C:\Users\manem\OneDrive\Desktop\workspace\cartify-app-backend\src\main\java\com\smartecart\entity\Product.java 
+================================================================================ 
+package com.smartecart.entity;
+
+import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.Version;
+import lombok.Data;
+
+@Entity
+@Data
+public class Product {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+
+    private String name;
+    private String description;
+
+    private double price;
+
+    private int quantity;
+
+    private String imageUrl;
+
+    @Enumerated(EnumType.STRING)
+    private Category category;
+
+    @Version
+    private Long version;
+} 
+ 
+================================================================================ 
+FILE: C:\Users\manem\OneDrive\Desktop\workspace\cartify-app-backend\src\main\java\com\smartecart\entity\RedisCart.java 
+================================================================================ 
+package com.smartecart.entity;
+
+import java.util.Map;
+
+import org.springframework.data.annotation.Id;
+import org.springframework.data.redis.core.RedisHash;
+
+import lombok.Data;
+
+@Data
+@RedisHash("cart")
+public class RedisCart {
+
+    @Id
+    private String userId;
+
+    private Map<Long,Integer> products;
+}
+ 
+ 
+================================================================================ 
+FILE: C:\Users\manem\OneDrive\Desktop\workspace\cartify-app-backend\src\main\java\com\smartecart\entity\ReservationStatus.java 
+================================================================================ 
+package com.smartecart.entity;
+
+public enum ReservationStatus {
+
+    RESERVED,
+    CONFIRMED,
+    CANCELLED,
+    EXPIRED
+} 
+ 
+================================================================================ 
+FILE: C:\Users\manem\OneDrive\Desktop\workspace\cartify-app-backend\src\main\java\com\smartecart\entity\Review.java 
+================================================================================ 
+package com.smartecart.entity;
+
+import jakarta.persistence.*;
+import lombok.Data;
+import java.time.LocalDateTime;
+
+@Entity
+@Data
+public class Review {
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+
+    @ManyToOne
+    private Product product;
+
+    @ManyToOne
+    private User user;
+
+    private int rating; // 1 to 5
+    private String comment;
+    private LocalDateTime createdAt;
+} 
+ 
+================================================================================ 
+FILE: C:\Users\manem\OneDrive\Desktop\workspace\cartify-app-backend\src\main\java\com\smartecart\entity\Role.java 
+================================================================================ 
+package com.smartecart.entity;
+
+public enum Role {
+
+	ROLE_ADMIN, ROLE_USER
+}
+ 
+ 
+================================================================================ 
+FILE: C:\Users\manem\OneDrive\Desktop\workspace\cartify-app-backend\src\main\java\com\smartecart\entity\User.java 
+================================================================================ 
+package com.smartecart.entity;
+
+import jakarta.persistence.*;
+import lombok.Data;
+import java.time.LocalDateTime;
+
+@Entity
+@Table(name = "users")
+@Data
+public class User {
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+
+    @Column(unique = true, nullable = false)
+    private String username;
+
+    @Column(nullable = false)
+    private String password;
+
+    @Enumerated(EnumType.STRING)
+    private Role role;
+
+    private LocalDateTime lastActive;
+
+    // ⭐ NEW: User Profile Details
+    private String address;
+    private String phone;
+} 
+ 
+================================================================================ 
+FILE: C:\Users\manem\OneDrive\Desktop\workspace\cartify-app-backend\src\main\java\com\smartecart\entity\WishlistItem.java 
+================================================================================ 
+package com.smartecart.entity;
+
+import jakarta.persistence.Entity;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.ManyToOne;
+import lombok.Data;
+
+@Entity
+@Data
+public class WishlistItem {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+
+    @ManyToOne
+    private User user;
+
+    @ManyToOne
+    private Product product;
+}
+ 
+ 
+================================================================================ 
+FILE: C:\Users\manem\OneDrive\Desktop\workspace\cartify-app-backend\src\main\java\com\smartecart\exception\GlobalExceptionHandler.java 
+================================================================================ 
+package com.smartecart.exception;
+
+import java.time.LocalDateTime;
+import java.util.HashMap;
+import java.util.Map;
+
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.ExceptionHandler;
+import org.springframework.web.bind.annotation.RestControllerAdvice;
+
+@RestControllerAdvice
+public class GlobalExceptionHandler {
+
+	@ExceptionHandler(RuntimeException.class)
+	public ResponseEntity<Map<String, Object>> handleRuntime(RuntimeException ex) {
+
+		Map<String, Object> error = new HashMap<>();
+
+		error.put("timestamp", LocalDateTime.now());
+		error.put("error", ex.getMessage());
+		error.put("status", HttpStatus.BAD_REQUEST.value());
+
+		return ResponseEntity.badRequest().body(error);
+	}
+	
+	@ExceptionHandler(ProductOutOfStockException.class)
+	public ResponseEntity<?> handleStock(ProductOutOfStockException ex){
+
+	    Map<String,Object> error = new HashMap<>();
+
+	    error.put("error", ex.getMessage());
+
+	    return ResponseEntity.badRequest().body(error);
+	}
+} 
+ 
+================================================================================ 
+FILE: C:\Users\manem\OneDrive\Desktop\workspace\cartify-app-backend\src\main\java\com\smartecart\exception\ProductOutOfStockException.java 
+================================================================================ 
+package com.smartecart.exception;
+
+public class ProductOutOfStockException extends RuntimeException {
+
+    public ProductOutOfStockException(String message){
+        super(message);
+    }
+
+} 
+ 
+================================================================================ 
+FILE: C:\Users\manem\OneDrive\Desktop\workspace\cartify-app-backend\src\main\java\com\smartecart\repository\BlacklistedTokenRepository.java 
+================================================================================ 
+package com.smartecart.repository;
+
+import java.util.Optional;
+
+import org.springframework.data.jpa.repository.JpaRepository;
+
+import com.smartecart.entity.BlacklistedToken;
+
+public interface BlacklistedTokenRepository
+        extends JpaRepository<BlacklistedToken, Long> {
+
+    Optional<BlacklistedToken> findByToken(String token);
+
+} 
+ 
+================================================================================ 
+FILE: C:\Users\manem\OneDrive\Desktop\workspace\cartify-app-backend\src\main\java\com\smartecart\repository\CartRepository.java 
+================================================================================ 
+package com.smartecart.repository;
+
+import java.util.List;
+import java.util.Optional;
+
+import org.springframework.data.jpa.repository.JpaRepository;
+
+import com.smartecart.entity.CartItem;
+import com.smartecart.entity.Product;
+import com.smartecart.entity.User;
+
+public interface CartRepository extends JpaRepository<CartItem,Long> {
+
+    List<CartItem> findByUser(User user);
+
+    Optional<CartItem> findByUserAndProduct(User user, Product product);
+} 
+ 
+================================================================================ 
+FILE: C:\Users\manem\OneDrive\Desktop\workspace\cartify-app-backend\src\main\java\com\smartecart\repository\InventoryReservationRepository.java 
+================================================================================ 
+package com.smartecart.repository;
+
+import java.util.List;
+
+import org.springframework.data.jpa.repository.JpaRepository;
+
+import com.smartecart.entity.InventoryReservation;
+import com.smartecart.entity.ReservationStatus;
+
+public interface InventoryReservationRepository
+        extends JpaRepository<InventoryReservation,Long>{
+
+    List<InventoryReservation> findByStatus(ReservationStatus status);
+} 
+ 
+================================================================================ 
+FILE: C:\Users\manem\OneDrive\Desktop\workspace\cartify-app-backend\src\main\java\com\smartecart\repository\OrderRepository.java 
+================================================================================ 
+package com.smartecart.repository;
+
+import java.util.List;
+
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.stereotype.Repository;
+
+import com.smartecart.entity.Order;
+
+@Repository
+public interface OrderRepository extends JpaRepository<Order,Long> {
+	List<Order> findByUserId(Long userId);
+	
+	@Query("SELECT SUM(o.totalAmount) FROM Order o")
+	Double getTotalRevenue();
+} 
+ 
+================================================================================ 
+FILE: C:\Users\manem\OneDrive\Desktop\workspace\cartify-app-backend\src\main\java\com\smartecart\repository\ProductRepository.java 
+================================================================================ 
+package com.smartecart.repository;
+
+import java.util.List;
+import org.springframework.data.jpa.repository.JpaRepository;
+
+import com.smartecart.entity.Category;
+import com.smartecart.entity.Product;
+
+public interface ProductRepository extends JpaRepository<Product,Long>{
+
+    List<Product> findByCategory(Category category);
+
+    List<Product> findByNameContainingIgnoreCase(String keyword);
+
+    // ⭐ LOW STOCK FEATURE
+    List<Product> findByQuantityLessThan(int quantity);
+} 
+ 
+================================================================================ 
+FILE: C:\Users\manem\OneDrive\Desktop\workspace\cartify-app-backend\src\main\java\com\smartecart\repository\RedisCartRepository.java 
+================================================================================ 
+package com.smartecart.repository;
+
+import org.springframework.data.repository.CrudRepository;
+
+import com.smartecart.entity.RedisCart;
+
+public interface RedisCartRepository
+        extends CrudRepository<RedisCart,String>{
+
+} 
+ 
+================================================================================ 
+FILE: C:\Users\manem\OneDrive\Desktop\workspace\cartify-app-backend\src\main\java\com\smartecart\repository\ReviewRepository.java 
+================================================================================ 
+package com.smartecart.repository;
+
+import com.smartecart.entity.Review;
+import org.springframework.data.jpa.repository.JpaRepository;
+import java.util.List;
+
+public interface ReviewRepository extends JpaRepository<Review, Long> {
+    List<Review> findByProductId(Long productId);
+} 
+ 
+================================================================================ 
+FILE: C:\Users\manem\OneDrive\Desktop\workspace\cartify-app-backend\src\main\java\com\smartecart\repository\UserRepository.java 
+================================================================================ 
+package com.smartecart.repository;
+
+import java.util.Optional;
+
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.stereotype.Repository;
+
+import com.smartecart.entity.User;
+
+@Repository
+public interface UserRepository extends JpaRepository<User,Long> {
+
+	 Optional<User> findByUsername(String username);
+
+}
+ 
+ 
+================================================================================ 
+FILE: C:\Users\manem\OneDrive\Desktop\workspace\cartify-app-backend\src\main\java\com\smartecart\repository\WishlistRepository.java 
+================================================================================ 
+package com.smartecart.repository;
+
+import java.util.List;
+
+import org.springframework.data.jpa.repository.JpaRepository;
+
+import com.smartecart.entity.User;
+import com.smartecart.entity.WishlistItem;
+
+public interface WishlistRepository extends JpaRepository<WishlistItem,Long>{
+
+    List<WishlistItem> findByUser(User user);
+
+} 
+ 
+================================================================================ 
+FILE: C:\Users\manem\OneDrive\Desktop\workspace\cartify-app-backend\src\main\java\com\smartecart\security\CustomUserDetailsService.java 
+================================================================================ 
+package com.smartecart.security;
+
+import org.springframework.security.core.userdetails.UserDetails;
+import org.springframework.security.core.userdetails.UserDetailsService;
+import org.springframework.security.core.userdetails.UsernameNotFoundException;
+import org.springframework.stereotype.Service;
+
+import com.smartecart.security.UserDetailsImpl;
+import com.smartecart.entity.User;
+import com.smartecart.repository.UserRepository;
+
+import lombok.RequiredArgsConstructor;
+
+@Service
+@RequiredArgsConstructor
+public class CustomUserDetailsService implements UserDetailsService {
+
+    private final UserRepository userRepository;
+
+    @Override
+    public UserDetails loadUserByUsername(String username)
+            throws UsernameNotFoundException {
+
+        User user = userRepository.findByUsername(username)
+                .orElseThrow(() -> new UsernameNotFoundException("User not found"));
+
+        return new UserDetailsImpl(user);
+    }
+} 
+ 
+================================================================================ 
+FILE: C:\Users\manem\OneDrive\Desktop\workspace\cartify-app-backend\src\main\java\com\smartecart\security\JwtFilter.java 
+================================================================================ 
+package com.smartecart.security;
+
+import java.io.IOException;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.security.core.userdetails.UserDetails; // Added
+import org.springframework.security.web.authentication.WebAuthenticationDetailsSource;
+import org.springframework.stereotype.Component;
+import org.springframework.web.filter.OncePerRequestFilter;
+import com.smartecart.service.TokenBlacklistService;
+import jakarta.servlet.FilterChain;
+import jakarta.servlet.ServletException;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
+
+@Component
+public class JwtFilter extends OncePerRequestFilter {
+
+    @Autowired
+    private JwtUtil jwtUtil;
+
+    @Autowired
+    private TokenBlacklistService tokenBlacklistService;
+
+    @Autowired
+    private CustomUserDetailsService customUserDetailsService; 
+
+    @Override
+    protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain chain) 
+            throws ServletException, IOException {
+        
+        String header = request.getHeader("Authorization");
+        String token = null;
+        String username = null;
+
+        if (header != null && header.startsWith("Bearer ")) {
+            token = header.substring(7);
+            if (jwtUtil.validateToken(token) && !tokenBlacklistService.isBlacklisted(token)) {
+                username = jwtUtil.extractUsername(token);
+            }
+        }
+
+        if (username != null && SecurityContextHolder.getContext().getAuthentication() == null) {
+            // 2. Load the actual UserDetails object instead of just using the username string
+            UserDetails userDetails = customUserDetailsService.loadUserByUsername(username);
+
+            // 3. Create the token using the userDetails object as the principal
+            UsernamePasswordAuthenticationToken auth = new UsernamePasswordAuthenticationToken(
+                    userDetails, // This ensures @AuthenticationPrincipal works
+                    null, 
+                    userDetails.getAuthorities()
+            );
+            
+            auth.setDetails(new WebAuthenticationDetailsSource().buildDetails(request));
+            SecurityContextHolder.getContext().setAuthentication(auth);
+        }
+        chain.doFilter(request, response);
+    }
+} 
+ 
+================================================================================ 
+FILE: C:\Users\manem\OneDrive\Desktop\workspace\cartify-app-backend\src\main\java\com\smartecart\security\JwtUtil.java 
+================================================================================ 
+package com.smartecart.security;
+
+import java.security.Key;
+import java.util.Date;
+
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.stereotype.Component;
+
+import io.jsonwebtoken.Claims;
+import io.jsonwebtoken.Jwts;
+import io.jsonwebtoken.SignatureAlgorithm;
+import io.jsonwebtoken.security.Keys;
+
+@Component
+public class JwtUtil {
+
+    @Value("${jwt.secret}")
+    private String SECRET;
+
+    @Value("${jwt.expiration}")
+    private long jwtExpirationMs;
+
+    // Consistency is key: always use this method for the Key object
+    private Key getSignKey() {
+        return Keys.hmacShaKeyFor(SECRET.getBytes());
+    }
+
+    public String generateToken(String username, String role) {
+        return Jwts.builder()
+                .setSubject(username)
+                .claim("role", role)
+                .setIssuedAt(new Date())
+                .setExpiration(new Date(System.currentTimeMillis() + jwtExpirationMs))
+                .signWith(getSignKey(), SignatureAlgorithm.HS256)
+                .compact();
+    }
+
+    public String extractUsername(String token) {
+        return extractAllClaims(token).getSubject();
+    }
+
+    public String extractRole(String token) {
+        return extractAllClaims(token).get("role", String.class);
+    }
+
+    private Claims extractAllClaims(String token) {
+        return Jwts.parserBuilder()
+                .setSigningKey(getSignKey())
+                .build()
+                .parseClaimsJws(token)
+                .getBody();
+    }
+
+    public boolean validateToken(String token) {
+        try {
+            Jwts.parserBuilder()
+                .setSigningKey(getSignKey())
+                .build()
+                .parseClaimsJws(token);
+            return true;
+        } catch (Exception e) {
+            // Log the exception if you need to see why it failed (expired, tampered, etc.)
+            return false;
+        }
+    }
+} 
+ 
+================================================================================ 
+FILE: C:\Users\manem\OneDrive\Desktop\workspace\cartify-app-backend\src\main\java\com\smartecart\security\SecurityConfig.java 
+================================================================================ 
+package com.smartecart.security;
+
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
+import org.springframework.http.HttpMethod;
+import org.springframework.security.config.Customizer; // ⭐ NEW IMPORT
+import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
+import org.springframework.security.config.annotation.web.builders.HttpSecurity;
+import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
+import org.springframework.security.config.http.SessionCreationPolicy;
+import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
+
+import lombok.RequiredArgsConstructor;
+
+@Configuration
+@EnableWebSecurity
+@RequiredArgsConstructor
+@EnableMethodSecurity
+public class SecurityConfig {
+
+    private final JwtFilter jwtFilter;
+
+    @Bean
+    public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
+
+        http
+            .cors(Customizer.withDefaults()) // ⭐ NEW: Tells Security to process the CorsFilter above
+            .csrf(csrf -> csrf.disable())
+
+            .sessionManagement(session ->
+                    session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
+
+            .authorizeHttpRequests(auth -> auth
+                    // (We safely removed the manual OPTIONS permitAll here)
+                    
+                    // Auth APIs
+                    .requestMatchers("/auth/**").permitAll()
+
+                    // Allow product viewing
+                    .requestMatchers(HttpMethod.GET,"/products/**").permitAll()
+                    
+                    //Allow for Swagger ui
+                    .requestMatchers(
+                            "/swagger-ui/**",
+                            "/swagger-ui.html",
+                            "/v3/api-docs/**"
+                    ).permitAll()
+
+                    // Admin APIs
+                    .requestMatchers("/admin/**").hasRole("ADMIN")
+
+                    // Everything else requires authentication
+                    .anyRequest().authenticated()
+            )
+            .addFilterBefore(jwtFilter, UsernamePasswordAuthenticationFilter.class);
+
+        return http.build();
+    }
+
+    @Bean
+    public PasswordEncoder passwordEncoder(){
+        return new BCryptPasswordEncoder();
+    }
+} 
+ 
+================================================================================ 
+FILE: C:\Users\manem\OneDrive\Desktop\workspace\cartify-app-backend\src\main\java\com\smartecart\security\UserDetailsImpl.java 
+================================================================================ 
+package com.smartecart.security;
+
+import java.util.Collection;
+import java.util.List;
+
+import org.springframework.security.core.GrantedAuthority;
+import org.springframework.security.core.authority.SimpleGrantedAuthority;
+//import org.springframework.security.core.userdetails.User;
+import org.springframework.security.core.userdetails.UserDetails;
+
+import com.smartecart.entity.User; // must be your entity, not Spring Security User
+
+import lombok.AllArgsConstructor;
+
+@AllArgsConstructor
+public class UserDetailsImpl implements UserDetails {
+
+    private final User user;
+
+
+    @Override
+    public Collection<? extends GrantedAuthority> getAuthorities() {
+        return List.of(new SimpleGrantedAuthority(user.getRole().name()));
+    }
+
+    @Override
+    public String getPassword() {
+        return user.getPassword();
+    }
+
+    @Override
+    public String getUsername() {
+        return user.getUsername();
+    }
+
+    @Override
+    public boolean isAccountNonExpired() { return true; }
+
+    @Override
+    public boolean isAccountNonLocked() { return true; }
+
+    @Override
+    public boolean isCredentialsNonExpired() { return true; }
+
+    @Override
+    public boolean isEnabled() { return true; }
+} 
+ 
+================================================================================ 
+FILE: C:\Users\manem\OneDrive\Desktop\workspace\cartify-app-backend\src\main\java\com\smartecart\service\AdminDataManager.java 
+================================================================================ 
+package com.smartecart.service;
+
+import java.util.List;
+import java.util.stream.Collectors;
+
+import org.springframework.cache.annotation.CacheEvict;
+import org.springframework.cache.annotation.Cacheable;
+import org.springframework.cache.annotation.Caching;
+import org.springframework.stereotype.Component;
+
+import com.smartecart.dtos.OrderResponse;
+import com.smartecart.entity.Order;
+import com.smartecart.repository.OrderRepository;
+import com.smartecart.util.DtoMapper;
+
+import lombok.RequiredArgsConstructor;
+
+@Component
+@RequiredArgsConstructor
+public class AdminDataManager {
+
+    private final OrderRepository orderRepository;
+    private final DtoMapper dtoMapper;
+
+    @Cacheable(value = "admin_orders")
+    public List<OrderResponse> getCachedAllOrders() {
+        return orderRepository.findAll().stream()
+                .map(dtoMapper::toOrderResponse)
+                .collect(Collectors.toList());
+    }
+
+    @Cacheable(value = "admin_revenue")
+    public double getCachedTotalRevenue() {
+        Double revenue = orderRepository.getTotalRevenue();
+        return revenue != null ? revenue : 0;
+    }
+
+    // ⭐ Centralized method to wipe admin metrics when new orders come in
+    @Caching(evict = {
+        @CacheEvict(value = "admin_orders", allEntries = true),
+        @CacheEvict(value = "admin_revenue", allEntries = true)
+    })
+    public void evictAdminMetricsCache() {
+        // Spring AOP clears the admin caches
+    }
+} 
+ 
+================================================================================ 
+FILE: C:\Users\manem\OneDrive\Desktop\workspace\cartify-app-backend\src\main\java\com\smartecart\service\AdminService.java 
+================================================================================ 
+package com.smartecart.service;
+
+import java.util.List;
+import java.util.stream.Collectors;
+
+import org.springframework.stereotype.Service;
+
+import com.smartecart.dtos.OrderResponse;
+import com.smartecart.dtos.ProductDTO;
+import com.smartecart.dtos.UserDTO;
+import com.smartecart.entity.Order;
+import com.smartecart.entity.OrderStatus;
+import com.smartecart.repository.OrderRepository;
+import com.smartecart.repository.ProductRepository;
+import com.smartecart.repository.UserRepository;
+import com.smartecart.util.DtoMapper;
+
+import lombok.RequiredArgsConstructor;
+
+@Service
+@RequiredArgsConstructor
+public class AdminService {
+
+    private final OrderRepository orderRepository;
+    private final UserRepository userRepository;
+    private final ProductRepository productRepository;
+    private final DtoMapper dtoMapper;
+    private final AdminDataManager adminDataManager; // ⭐ Inject Manager
+
+    public List<OrderResponse> getAllOrders(){
+        return adminDataManager.getCachedAllOrders(); // ⭐ Use Cache
+    }
+
+    public double getTotalRevenue(){
+        return adminDataManager.getCachedTotalRevenue(); // ⭐ Use Cache
+    }
+
+    public OrderResponse updateOrderStatus(Long orderId, OrderStatus status){
+        Order order = orderRepository.findById(orderId).orElseThrow();
+        order.setStatus(status);
+        Order saved = orderRepository.save(order);
+        
+        adminDataManager.evictAdminMetricsCache(); // ⭐ Wipe cache on update
+        return dtoMapper.toOrderResponse(saved);
+    }
+
+    public List<UserDTO> getAllUsers(){
+        return userRepository.findAll().stream().map(dtoMapper::toUserDTO).collect(Collectors.toList());
+    }
+
+    public List<ProductDTO> getLowStockProducts(){
+        return productRepository.findByQuantityLessThan(5).stream().map(dtoMapper::toProductDTO).collect(Collectors.toList());
+    }
+} 
+ 
+================================================================================ 
+FILE: C:\Users\manem\OneDrive\Desktop\workspace\cartify-app-backend\src\main\java\com\smartecart\service\AuthService.java 
+================================================================================ 
+package com.smartecart.service;
+
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.stereotype.Service;
+
+import com.smartecart.dtos.LoginRequest;
+import com.smartecart.dtos.RegisterRequest;
+import com.smartecart.entity.Role;
+import com.smartecart.entity.User;
+import com.smartecart.repository.UserRepository;
+import com.smartecart.security.JwtUtil;
+
+import lombok.RequiredArgsConstructor;
+
+@Service
+@RequiredArgsConstructor
+public class AuthService {
+
+    private final UserRepository userRepository;
+    private final PasswordEncoder passwordEncoder;
+    private final JwtUtil jwtUtil;
+
+    public String register(RegisterRequest request) {
+
+        if (userRepository.findByUsername(request.getUsername()).isPresent()) {
+            throw new RuntimeException("Username already exists");
+        }
+
+        User user = new User();
+
+        user.setUsername(request.getUsername());
+        user.setPassword(passwordEncoder.encode(request.getPassword()));
+
+        // SECURITY FIX: always USER
+        user.setRole(Role.ROLE_USER);
+
+        userRepository.save(user);
+
+        return jwtUtil.generateToken(user.getUsername(), user.getRole().name());
+    }
+
+    public String login(LoginRequest request) {
+
+        User user = userRepository.findByUsername(request.getUsername())
+                .orElseThrow(() -> new RuntimeException("User not found"));
+
+        if (!passwordEncoder.matches(request.getPassword(), user.getPassword())) {
+            throw new RuntimeException("Invalid credentials");
+        }
+
+        return jwtUtil.generateToken(user.getUsername(), user.getRole().name());
+    }
+} 
+ 
+================================================================================ 
+FILE: C:\Users\manem\OneDrive\Desktop\workspace\cartify-app-backend\src\main\java\com\smartecart\service\CartDataManager.java 
+================================================================================ 
+package com.smartecart.service;
+
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.stereotype.Component;
+
+import com.smartecart.entity.CartItem;
+import com.smartecart.entity.Product;
+import com.smartecart.entity.RedisCart;
+import com.smartecart.entity.User;
+import com.smartecart.repository.CartRepository;
+import com.smartecart.repository.ProductRepository;
+import com.smartecart.repository.RedisCartRepository;
+
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+
+@Component
+@RequiredArgsConstructor
+@Slf4j
+public class CartDataManager {
+
+	private final CartRepository cartRepository;
+	private final RedisCartRepository redisCartRepository;
+	private final ProductRepository productRepository;
+
+	@Value("${cart.redis.enabled:false}")
+	private boolean isRedisEnabled;
+
+	public List<CartItem> getCartItems(User user) {
+		if (isRedisEnabled) {
+			try {
+				RedisCart redisCart = redisCartRepository.findById(user.getUsername()).orElse(null);
+				if (redisCart != null && redisCart.getProducts() != null && !redisCart.getProducts().isEmpty()) {
+					return mapRedisToCartItems(redisCart, user);
+				}
+
+				List<CartItem> dbItems = cartRepository.findByUser(user);
+				if (!dbItems.isEmpty()) {
+					saveToRedisCache(user.getUsername(), dbItems);
+				}
+				return dbItems;
+			} catch (Exception e) {
+				log.error("Redis unreachable, falling back to database", e);
+				return cartRepository.findByUser(user);
+			}
+		}
+		return cartRepository.findByUser(user);
+	}
+
+	public void saveOrUpdateCartItem(User user, Product product, int quantity) {
+		CartItem item = cartRepository.findByUserAndProduct(user, product).orElse(new CartItem());
+		item.setUser(user);
+		item.setProduct(product);
+		item.setQuantity(item.getId() == null ? quantity : item.getQuantity() + quantity);
+		cartRepository.save(item);
+
+		if (isRedisEnabled) {
+			updateRedisItem(user.getUsername(), product.getId(), item.getQuantity());
+		}
+	}
+
+	// ⭐ NEW: Overrides the quantity exactly instead of adding to it
+	public void setExactCartItemQuantity(User user, Product product, int exactQuantity) {
+		CartItem item = cartRepository.findByUserAndProduct(user, product).orElse(new CartItem());
+		item.setUser(user);
+		item.setProduct(product);
+		item.setQuantity(exactQuantity);
+		cartRepository.save(item);
+
+		if (isRedisEnabled) {
+			updateRedisItem(user.getUsername(), product.getId(), exactQuantity);
+		}
+	}
+
+	// ⭐ NEW: Removes a single item entirely
+	public void removeSpecificCartItem(User user, Product product) {
+		cartRepository.findByUserAndProduct(user, product).ifPresent(cartRepository::delete);
+
+		if (isRedisEnabled) {
+			try {
+				redisCartRepository.findById(user.getUsername()).ifPresent(cart -> {
+					if (cart.getProducts() != null) {
+						cart.getProducts().remove(product.getId());
+						if (cart.getProducts().isEmpty()) {
+							redisCartRepository.deleteById(user.getUsername());
+						} else {
+							redisCartRepository.save(cart);
+						}
+					}
+				});
+			} catch (Exception e) {
+				log.error("Failed to update Redis cache", e);
+			}
+		}
+	}
+
+	public void clearCart(User user) {
+		List<CartItem> items = cartRepository.findByUser(user);
+		cartRepository.deleteAll(items);
+
+		if (isRedisEnabled) {
+			try {
+				redisCartRepository.deleteById(user.getUsername());
+			} catch (Exception e) {
+				log.error("Failed to clear Redis cache", e);
+			}
+		}
+	}
+
+	private void updateRedisItem(String username, Long productId, int qty) {
+		try {
+			RedisCart cart = redisCartRepository.findById(username).orElse(new RedisCart());
+			cart.setUserId(username);
+			Map<Long, Integer> products = cart.getProducts() != null ? cart.getProducts() : new HashMap<>();
+			products.put(productId, qty);
+			cart.setProducts(products);
+			redisCartRepository.save(cart);
+		} catch (Exception e) {
+			log.error("Failed to update Redis cache", e);
+		}
+	}
+
+	private List<CartItem> mapRedisToCartItems(RedisCart redisCart, User user) {
+		List<CartItem> items = new ArrayList<>();
+		for (Map.Entry<Long, Integer> entry : redisCart.getProducts().entrySet()) {
+			Product product = productRepository.findById(entry.getKey()).orElse(null);
+			if (product != null) {
+				CartItem item = new CartItem();
+				item.setUser(user);
+				item.setProduct(product);
+				item.setQuantity(entry.getValue());
+				items.add(item);
+			}
+		}
+		return items;
+	}
+
+	private void saveToRedisCache(String username, List<CartItem> dbItems) {
+		try {
+			RedisCart redisCart = new RedisCart();
+			redisCart.setUserId(username);
+			Map<Long, Integer> products = new HashMap<>();
+			for (CartItem item : dbItems) {
+				products.put(item.getProduct().getId(), item.getQuantity());
+			}
+			redisCart.setProducts(products);
+			redisCartRepository.save(redisCart);
+		} catch (Exception e) {
+			log.error("Failed to sync DB items to Redis", e);
+		}
+	}
+} 
+ 
+================================================================================ 
+FILE: C:\Users\manem\OneDrive\Desktop\workspace\cartify-app-backend\src\main\java\com\smartecart\service\CartService.java 
+================================================================================ 
+package com.smartecart.service;
+
+import java.util.ArrayList;
+import java.util.List;
+
+import org.springframework.stereotype.Service;
+
+import com.smartecart.dtos.CartRequest;
+import com.smartecart.dtos.CartResponse;
+import com.smartecart.entity.CartItem;
+import com.smartecart.entity.Product;
+import com.smartecart.entity.User;
+import com.smartecart.exception.ProductOutOfStockException;
+import com.smartecart.repository.ProductRepository;
+import com.smartecart.repository.UserRepository;
+
+import jakarta.transaction.Transactional;
+import lombok.RequiredArgsConstructor;
+
+@Service
+@RequiredArgsConstructor
+public class CartService {
+
+	private final UserRepository userRepository;
+	private final ProductRepository productRepository;
+	private final CartDataManager cartDataManager;
+
+	@Transactional
+	public CartResponse addToCart(String username, CartRequest request) {
+		User user = userRepository.findByUsername(username).orElseThrow(() -> new RuntimeException("User not found"));
+		Product product = productRepository.findById(request.getProductId())
+				.orElseThrow(() -> new RuntimeException("Product not found"));
+
+		int existingQuantity = cartDataManager.getCartItems(user).stream()
+				.filter(item -> item.getProduct().getId().equals(product.getId())).mapToInt(CartItem::getQuantity)
+				.findFirst().orElse(0);
+
+		if (product.getQuantity() < (existingQuantity + request.getQuantity())) {
+			throw new ProductOutOfStockException("Cannot add to cart. Only " + product.getQuantity() + " in stock.");
+		}
+
+		cartDataManager.saveOrUpdateCartItem(user, product, request.getQuantity());
+		return getCartResponse(username);
+	}
+
+	// ⭐ NEW: Updates exact quantity (for the + / - buttons)
+	@Transactional
+	public CartResponse updateItemQuantity(String username, Long productId, int newQuantity) {
+		User user = userRepository.findByUsername(username).orElseThrow(() -> new RuntimeException("User not found"));
+		Product product = productRepository.findById(productId)
+				.orElseThrow(() -> new RuntimeException("Product not found"));
+
+		if (newQuantity <= 0) {
+			return removeCartItem(username, productId); // If they hit '-', and it goes to 0, just remove it.
+		}
+
+		if (product.getQuantity() < newQuantity) {
+			throw new ProductOutOfStockException("Cannot update. Only " + product.getQuantity() + " in stock.");
+		}
+
+		cartDataManager.setExactCartItemQuantity(user, product, newQuantity);
+		return getCartResponse(username);
+	}
+
+	// ⭐ NEW: Removes a specific item
+	@Transactional
+	public CartResponse removeCartItem(String username, Long productId) {
+		User user = userRepository.findByUsername(username).orElseThrow(() -> new RuntimeException("User not found"));
+		Product product = productRepository.findById(productId)
+				.orElseThrow(() -> new RuntimeException("Product not found"));
+
+		cartDataManager.removeSpecificCartItem(user, product);
+		return getCartResponse(username);
+	}
+
+	public CartResponse getCartResponse(String username) {
+		User user = userRepository.findByUsername(username).orElseThrow(() -> new RuntimeException("User not found"));
+		List<CartItem> items = cartDataManager.getCartItems(user);
+		return mapToResponse(items, username);
+	}
+
+	private CartResponse mapToResponse(List<CartItem> items, String username) {
+		List<CartResponse.CartItemDTO> itemDTOs = new ArrayList<>();
+		double total = 0;
+
+		for (CartItem item : items) {
+			double subTotal = item.getProduct().getPrice() * item.getQuantity();
+			itemDTOs.add(new CartResponse.CartItemDTO(item.getProduct().getId(), item.getProduct().getName(),
+					item.getQuantity(), item.getProduct().getPrice(), subTotal));
+			total += subTotal;
+		}
+		return new CartResponse(username, itemDTOs, total);
+	}
+} 
+ 
+================================================================================ 
+FILE: C:\Users\manem\OneDrive\Desktop\workspace\cartify-app-backend\src\main\java\com\smartecart\service\InventoryReservationService.java 
+================================================================================ 
+package com.smartecart.service;
+
+import java.time.LocalDateTime;
+
+import org.springframework.stereotype.Service;
+
+import com.smartecart.entity.InventoryReservation;
+import com.smartecart.entity.Product;
+import com.smartecart.entity.ReservationStatus;
+import com.smartecart.repository.InventoryReservationRepository;
+import com.smartecart.repository.ProductRepository;
+
+import lombok.RequiredArgsConstructor;
+
+@Service
+@RequiredArgsConstructor
+public class InventoryReservationService {
+
+    private final InventoryReservationRepository reservationRepository;
+    private final ProductRepository productRepository;
+
+    // Reserve inventory during checkout
+    public InventoryReservation reserve(Long userId, Long productId, int qty){
+
+        Product product = productRepository.findById(productId)
+                .orElseThrow(() -> new RuntimeException("Product not found"));
+
+        if(product.getQuantity() < qty){
+            throw new RuntimeException("Not enough stock");
+        }
+
+        // temporarily reduce stock
+        product.setQuantity(product.getQuantity() - qty);
+        productRepository.save(product);
+
+        InventoryReservation reservation = new InventoryReservation();
+
+        reservation.setUserId(userId);
+        reservation.setProduct(product);
+        reservation.setQuantity(qty);
+        reservation.setStatus(ReservationStatus.RESERVED);
+        reservation.setReservedAt(LocalDateTime.now());
+        reservation.setExpiryTime(LocalDateTime.now().plusMinutes(10));
+
+        return reservationRepository.save(reservation);
+    }
+
+    // Confirm reservation when payment success
+    public void confirmReservation(Long reservationId){
+
+        InventoryReservation reservation =
+                reservationRepository.findById(reservationId)
+                .orElseThrow();
+
+        reservation.setStatus(ReservationStatus.CONFIRMED);
+
+        reservationRepository.save(reservation);
+    }
+
+    // Release stock when payment fails
+    public void cancelReservation(Long reservationId){
+
+        InventoryReservation reservation =
+                reservationRepository.findById(reservationId)
+                .orElseThrow();
+
+        Product product = reservation.getProduct();
+
+        product.setQuantity(product.getQuantity() + reservation.getQuantity());
+
+        productRepository.save(product);
+
+        reservation.setStatus(ReservationStatus.CANCELLED);
+
+        reservationRepository.save(reservation);
+    }
+}
+ 
+ 
+================================================================================ 
+FILE: C:\Users\manem\OneDrive\Desktop\workspace\cartify-app-backend\src\main\java\com\smartecart\service\OrderService.java 
+================================================================================ 
+package com.smartecart.service;
+
+import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.List;
+
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.cache.annotation.CacheEvict;
+import org.springframework.stereotype.Service;
+
+import com.smartecart.dtos.OrderItemDTO;
+import com.smartecart.dtos.OrderResponse;
+import com.smartecart.entity.*;
+import com.smartecart.exception.ProductOutOfStockException;
+import com.smartecart.repository.*;
+
+import jakarta.transaction.Transactional;
+import lombok.RequiredArgsConstructor;
+
+@Service
+@RequiredArgsConstructor
+public class OrderService {
+
+	private static final Logger log = LoggerFactory.getLogger(OrderService.class);
+	private final ProductRepository productRepository;
+	private final OrderRepository orderRepository;
+	private final UserRepository userRepository;
+	private final CartDataManager cartDataManager;
+	private final InventoryReservationRepository reservationRepository;
+
+	@Transactional
+	@CacheEvict(value = "products", allEntries = true)
+	public OrderResponse placeOrder(String username) {
+		log.info("Starting order placement for user: {}", username);
+		User user = userRepository.findByUsername(username).orElseThrow(() -> new RuntimeException("User not found"));
+
+		if (user.getAddress() == null || user.getAddress().trim().isEmpty() || user.getPhone() == null
+				|| user.getPhone().trim().isEmpty()) {
+			throw new RuntimeException(
+					"Please update your Shipping Address and Phone Number in your Profile before checking out.");
+		}
+
+		List<CartItem> cartItems = cartDataManager.getCartItems(user);
+		if (cartItems == null || cartItems.isEmpty()) {
+			throw new RuntimeException("Cannot place order: Cart is empty");
+		}
+
+		Order order = new Order();
+		order.setUserId(user.getId());
+		order.setCreatedAt(LocalDateTime.now());
+		order.setStatus(OrderStatus.CREATED);
+		order.setShippingAddress(user.getAddress());
+		order.setPhone(user.getPhone());
+
+		List<OrderItem> orderItems = new ArrayList<>();
+		double grandTotal = 0;
+
+		for (CartItem cartItem : cartItems) {
+			Product product = cartItem.getProduct();
+			int quantity = cartItem.getQuantity();
+
+			if (product.getQuantity() < quantity) {
+				throw new ProductOutOfStockException("Insufficient stock for product: " + product.getName());
+			}
+
+			product.setQuantity(product.getQuantity() - quantity);
+			productRepository.save(product);
+			OrderItem orderItem = new OrderItem();
+			orderItem.setProduct(product);
+			orderItem.setQuantity(quantity);
+			orderItem.setPrice(product.getPrice());
+			orderItem.setOrder(order);
+			orderItems.add(orderItem);
+
+			grandTotal += (product.getPrice() * quantity);
+		}
+
+		order.setTotalAmount(grandTotal);
+		order.setItems(orderItems);
+		Order savedOrder = orderRepository.save(order);
+		cartDataManager.clearCart(user);
+
+		return mapToOrderResponse(savedOrder);
+	}
+
+	@Transactional
+	@CacheEvict(value = "products", allEntries = true)
+	public OrderResponse placeOrderFromReservations(String username, List<Long> reservationIds) {
+		log.info("Starting order placement from reservations for user: {}", username);
+		User user = userRepository.findByUsername(username).orElseThrow(() -> new RuntimeException("User not found"));
+
+		if (user.getAddress() == null || user.getAddress().trim().isEmpty() || user.getPhone() == null
+				|| user.getPhone().trim().isEmpty()) {
+			throw new RuntimeException(
+					"Please update your Shipping Address and Phone Number in your Profile before checking out.");
+		}
+
+		List<InventoryReservation> reservations = reservationRepository.findAllById(reservationIds);
+		if (reservations.isEmpty()) {
+			throw new RuntimeException("No valid reservations found.");
+		}
+
+		Order order = new Order();
+		order.setUserId(user.getId());
+		order.setCreatedAt(LocalDateTime.now());
+		order.setStatus(OrderStatus.CREATED);
+		order.setShippingAddress(user.getAddress());
+		order.setPhone(user.getPhone());
+
+		List<OrderItem> orderItems = new ArrayList<>();
+		double grandTotal = 0;
+
+		for (InventoryReservation res : reservations) {
+			if (res.getStatus() != ReservationStatus.RESERVED || res.getExpiryTime().isBefore(LocalDateTime.now())) {
+				throw new RuntimeException("Reservation expired or invalid: " + res.getId());
+			}
+
+			Product product = res.getProduct();
+			OrderItem orderItem = new OrderItem();
+			orderItem.setProduct(product);
+			orderItem.setQuantity(res.getQuantity());
+			orderItem.setPrice(product.getPrice());
+			orderItem.setOrder(order);
+			orderItems.add(orderItem);
+
+			grandTotal += (product.getPrice() * res.getQuantity());
+
+			res.setStatus(ReservationStatus.CONFIRMED);
+			reservationRepository.save(res);
+		}
+
+		order.setTotalAmount(grandTotal);
+		order.setItems(orderItems);
+		Order savedOrder = orderRepository.save(order);
+
+		cartDataManager.clearCart(user);
+
+		return mapToOrderResponse(savedOrder);
+	}
+
+	@Transactional
+	@CacheEvict(value = "products", allEntries = true)
+	public OrderResponse cancelMyOrder(String username, Long orderId) {
+		User user = userRepository.findByUsername(username).orElseThrow(() -> new RuntimeException("User not found"));
+		Order order = orderRepository.findById(orderId).orElseThrow(() -> new RuntimeException("Order not found"));
+
+		if (!order.getUserId().equals(user.getId())) {
+			throw new RuntimeException("You do not have permission to cancel this order.");
+		}
+
+		if (order.getStatus() != OrderStatus.CREATED) {
+			throw new RuntimeException("Order cannot be cancelled because it is already " + order.getStatus());
+		}
+
+		order.setStatus(OrderStatus.CANCELLED);
+
+		for (OrderItem item : order.getItems()) {
+			Product product = item.getProduct();
+			product.setQuantity(product.getQuantity() + item.getQuantity());
+			productRepository.save(product);
+		}
+
+		return mapToOrderResponse(orderRepository.save(order));
+	}
+
+	public List<OrderResponse> getOrders(String username) {
+		User user = userRepository.findByUsername(username).orElseThrow(() -> new RuntimeException("User not found"));
+		List<Order> orders = orderRepository.findByUserId(user.getId());
+
+		List<OrderResponse> responses = new ArrayList<>();
+		for (Order order : orders) {
+			responses.add(mapToOrderResponse(order));
+		}
+		return responses;
+	}
+
+	private OrderResponse mapToOrderResponse(Order order) {
+		OrderResponse res = new OrderResponse();
+		res.setOrderId(order.getId());
+		res.setUserId(order.getUserId()); // ⭐ ADDED
+		res.setTotalAmount(order.getTotalAmount());
+		res.setStatus(order.getStatus().name());
+		res.setCreatedAt(order.getCreatedAt());
+		res.setShippingAddress(order.getShippingAddress());
+		res.setPhone(order.getPhone());
+
+		List<OrderItemDTO> itemDTOs = new ArrayList<>();
+		for (OrderItem item : order.getItems()) {
+			OrderItemDTO itemDTO = new OrderItemDTO();
+			itemDTO.setProductName(item.getProduct().getName());
+			itemDTO.setQuantity(item.getQuantity());
+			itemDTO.setUnitPrice(item.getPrice());
+			itemDTOs.add(itemDTO);
+		}
+		res.setItems(itemDTOs);
+		return res;
+	}
+
+	public double getTotalRevenue() {
+		Double revenue = orderRepository.getTotalRevenue();
+		return revenue != null ? revenue : 0;
+	}
+} 
+ 
+================================================================================ 
+FILE: C:\Users\manem\OneDrive\Desktop\workspace\cartify-app-backend\src\main\java\com\smartecart\service\ProductService.java 
+================================================================================ 
+package com.smartecart.service;
+
+import java.time.LocalDateTime;
+import java.util.List;
+import java.util.stream.Collectors;
+
+import org.springframework.cache.annotation.CacheEvict;
+import org.springframework.cache.annotation.Cacheable;
+import org.springframework.stereotype.Service;
+
+import com.smartecart.dtos.ProductDTO;
+import com.smartecart.dtos.ReviewRequest;
+import com.smartecart.dtos.ReviewResponse;
+import com.smartecart.entity.Category;
+import com.smartecart.entity.OrderStatus;
+import com.smartecart.entity.Product;
+import com.smartecart.entity.Review;
+import com.smartecart.entity.User;
+import com.smartecart.repository.OrderRepository;
+import com.smartecart.repository.ProductRepository;
+import com.smartecart.repository.ReviewRepository;
+import com.smartecart.repository.UserRepository;
+import com.smartecart.util.DtoMapper;
+
+import lombok.RequiredArgsConstructor;
+
+@Service
+@RequiredArgsConstructor
+public class ProductService {
+	private final ProductRepository productRepository;
+	private final ReviewRepository reviewRepository;
+	private final UserRepository userRepository;
+	private final OrderRepository orderRepository;
+	private final DtoMapper dtoMapper; // ⭐ Inject mapper
+
+	@Cacheable(value = "products", sync = true)
+	public List<ProductDTO> getAllProducts() {
+		return productRepository.findAll().stream().map(dtoMapper::toProductDTO).collect(Collectors.toList());
+	}
+
+	public ProductDTO getProductById(Long id) {
+		Product p = productRepository.findById(id).orElseThrow(() -> new RuntimeException("Product not found"));
+		return dtoMapper.toProductDTO(p);
+	}
+
+	public List<ProductDTO> getProductsByCategory(Category category) {
+		return productRepository.findByCategory(category).stream().map(dtoMapper::toProductDTO)
+				.collect(Collectors.toList());
+	}
+
+	@CacheEvict(value = "products", allEntries = true)
+	public ProductDTO addProduct(ProductDTO dto) {
+		Product product = new Product();
+		product.setName(dto.getName());
+		product.setPrice(dto.getPrice());
+		product.setQuantity(dto.getQuantity());
+		product.setDescription(dto.getDescription());
+		product.setCategory(dto.getCategory());
+
+		if (dto.getImageUrl() == null || dto.getImageUrl().isEmpty()) {
+			product.setImageUrl("https://via.placeholder.com/200");
+		} else {
+			product.setImageUrl(dto.getImageUrl());
+		}
+
+		return dtoMapper.toProductDTO(productRepository.save(product));
+	}
+
+	@CacheEvict(value = "products", allEntries = true)
+	public ProductDTO updateProduct(Long id, ProductDTO dto) {
+		Product p = productRepository.findById(id).orElseThrow(() -> new RuntimeException("Product not found"));
+		p.setName(dto.getName());
+		p.setPrice(dto.getPrice());
+		p.setQuantity(dto.getQuantity());
+		p.setDescription(dto.getDescription());
+		p.setCategory(dto.getCategory());
+		p.setImageUrl(dto.getImageUrl());
+		return dtoMapper.toProductDTO(productRepository.save(p));
+	}
+
+	@CacheEvict(value = "products", allEntries = true)
+	public void deleteProduct(Long id) {
+		productRepository.deleteById(id);
+	}
+
+	public List<ProductDTO> searchProducts(String keyword) {
+		return productRepository.findByNameContainingIgnoreCase(keyword).stream().map(dtoMapper::toProductDTO)
+				.collect(Collectors.toList());
+	}
+
+	// Add Review and Get Reviews remain unchanged...
+	public ReviewResponse addReview(Long productId, String username, ReviewRequest req) {
+		Product product = productRepository.findById(productId)
+				.orElseThrow(() -> new RuntimeException("Product not found"));
+		User user = userRepository.findByUsername(username).orElseThrow(() -> new RuntimeException("User not found"));
+
+		// 1. Prevent multiple reviews from the same user on the same product
+		boolean alreadyReviewed = reviewRepository.findByProductId(productId).stream()
+				.anyMatch(r -> r.getUser().getUsername().equals(username));
+		if (alreadyReviewed) {
+			throw new RuntimeException("You have already reviewed this product.");
+		}
+
+		// 2. ⭐ NEW: Verify the user has purchased and received this product
+		boolean hasPurchasedAndDelivered = orderRepository.findByUserId(user.getId()).stream()
+				// Only look at orders that have actually been delivered
+				.filter(order -> order.getStatus() == OrderStatus.DELIVERED)
+				// Flatten the order items into a single stream
+				.flatMap(order -> order.getItems().stream())
+				// Check if any of those items match the product they are trying to review
+				.anyMatch(item -> item.getProduct().getId().equals(productId));
+
+		// Block the review if they haven't bought it or it hasn't arrived yet
+		if (!hasPurchasedAndDelivered) {
+			throw new RuntimeException("You can only review products that you have purchased and received.");
+		}
+
+		// 3. Save the review
+		Review review = new Review();
+		review.setProduct(product);
+		review.setUser(user);
+		review.setRating(req.getRating());
+		review.setComment(req.getComment());
+		review.setCreatedAt(LocalDateTime.now());
+		Review saved = reviewRepository.save(review);
+
+		return mapToReviewResponse(saved);
+	}
+
+	public List<ReviewResponse> getReviews(Long productId) {
+		return reviewRepository.findByProductId(productId).stream().map(this::mapToReviewResponse)
+				.collect(Collectors.toList());
+	}
+
+	private ReviewResponse mapToReviewResponse(Review review) {
+		ReviewResponse res = new ReviewResponse();
+		res.setId(review.getId());
+		res.setUsername(review.getUser().getUsername());
+		res.setRating(review.getRating());
+		res.setComment(review.getComment());
+		res.setCreatedAt(review.getCreatedAt());
+		return res;
+	}
+} 
+ 
+================================================================================ 
+FILE: C:\Users\manem\OneDrive\Desktop\workspace\cartify-app-backend\src\main\java\com\smartecart\service\ReservationCleanupService.java 
+================================================================================ 
+package com.smartecart.service;
+
+import java.time.LocalDateTime;
+import java.util.List;
+
+import org.springframework.scheduling.annotation.Scheduled;
+import org.springframework.stereotype.Service;
+
+import com.smartecart.entity.InventoryReservation;
+import com.smartecart.entity.Product;
+import com.smartecart.entity.ReservationStatus;
+import com.smartecart.repository.InventoryReservationRepository;
+import com.smartecart.repository.ProductRepository;
+
+import lombok.RequiredArgsConstructor;
+
+@Service
+@RequiredArgsConstructor
+public class ReservationCleanupService {
+
+    private final InventoryReservationRepository reservationRepository;
+    private final ProductRepository productRepository;
+
+    //10 minutes payment wait
+    @Scheduled(fixedRate = 60000)
+    public void releaseExpiredReservations(){
+
+        List<InventoryReservation> reservations =
+                reservationRepository.findByStatus(ReservationStatus.RESERVED);
+
+        for(InventoryReservation r : reservations){
+
+            if(r.getExpiryTime().isBefore(LocalDateTime.now())){
+
+                Product product = r.getProduct();
+
+                product.setQuantity(product.getQuantity() + r.getQuantity());
+
+                productRepository.save(product);
+
+                r.setStatus(ReservationStatus.EXPIRED);
+
+                reservationRepository.save(r);
+            }
+        }
+    }
+} 
+ 
+================================================================================ 
+FILE: C:\Users\manem\OneDrive\Desktop\workspace\cartify-app-backend\src\main\java\com\smartecart\service\TokenBlacklistService.java 
+================================================================================ 
+package com.smartecart.service;
+
+import java.time.LocalDateTime;
+
+import org.springframework.stereotype.Service;
+
+import com.smartecart.entity.BlacklistedToken;
+import com.smartecart.repository.BlacklistedTokenRepository;
+
+import lombok.RequiredArgsConstructor;
+
+@Service
+@RequiredArgsConstructor
+public class TokenBlacklistService {
+
+    private final BlacklistedTokenRepository repository;
+
+    public void blacklistToken(String token) {
+
+        BlacklistedToken blacklisted = new BlacklistedToken();
+
+        blacklisted.setToken(token);
+        blacklisted.setExpiryDate(LocalDateTime.now().plusHours(1));
+
+        repository.save(blacklisted);
+    }
+
+    public boolean isBlacklisted(String token) {
+
+        return repository.findByToken(token).isPresent();
+
+    }
+} 
+ 
+================================================================================ 
+FILE: C:\Users\manem\OneDrive\Desktop\workspace\cartify-app-backend\src\main\java\com\smartecart\service\WishlistDataManager.java 
+================================================================================ 
+package com.smartecart.service;
+
+import java.util.List;
+import java.util.stream.Collectors;
+
+import org.springframework.cache.annotation.CacheEvict;
+import org.springframework.cache.annotation.Cacheable;
+import org.springframework.stereotype.Component;
+
+import com.smartecart.dtos.WishlistItemDTO;
+import com.smartecart.entity.User;
+import com.smartecart.repository.WishlistRepository;
+import com.smartecart.util.DtoMapper;
+
+import lombok.RequiredArgsConstructor;
+
+@Component
+@RequiredArgsConstructor
+public class WishlistDataManager {
+
+    private final WishlistRepository wishlistRepository;
+    private final DtoMapper dtoMapper;
+
+    // ⭐ Centralized Cache Fetch
+    @Cacheable(value = "wishlists", key = "#user.username")
+    public List<WishlistItemDTO> getCachedWishlist(User user) {
+        return wishlistRepository.findByUser(user).stream()
+                .map(dtoMapper::toWishlistItemDTO)
+                .collect(Collectors.toList());
+    }
+
+    // ⭐ Centralized Cache Eviction
+    @CacheEvict(value = "wishlists", key = "#username")
+    public void evictWishlistCache(String username) {
+        // Spring AOP intercepts this and clears the Redis key for this user
+    }
+} 
+ 
+================================================================================ 
+FILE: C:\Users\manem\OneDrive\Desktop\workspace\cartify-app-backend\src\main\java\com\smartecart\service\WishlistService.java 
+================================================================================ 
+package com.smartecart.service;
+
+import java.util.List;
+
+import org.springframework.stereotype.Service;
+
+import com.smartecart.dtos.WishlistItemDTO;
+import com.smartecart.entity.Product;
+import com.smartecart.entity.User;
+import com.smartecart.entity.WishlistItem;
+import com.smartecart.repository.ProductRepository;
+import com.smartecart.repository.UserRepository;
+import com.smartecart.repository.WishlistRepository;
+import com.smartecart.util.DtoMapper;
+
+import lombok.RequiredArgsConstructor;
+
+@Service
+@RequiredArgsConstructor
+public class WishlistService {
+
+    private final WishlistRepository wishlistRepository;
+    private final UserRepository userRepository;
+    private final ProductRepository productRepository;
+    private final DtoMapper dtoMapper;
+    private final WishlistDataManager wishlistDataManager; // ⭐ Inject Manager
+
+    public WishlistItemDTO addToWishlist(String username, Long productId){
+        User user = userRepository.findByUsername(username).orElseThrow();
+        Product product = productRepository.findById(productId).orElseThrow();
+
+        // Business Validation
+        List<WishlistItemDTO> existing = wishlistDataManager.getCachedWishlist(user);
+        if(existing.stream().anyMatch(item -> item.getProduct().getId().equals(productId))){
+            throw new RuntimeException("Product already in wishlist");
+        }
+
+        WishlistItem item = new WishlistItem();
+        item.setUser(user);
+        item.setProduct(product);
+        
+        WishlistItem savedItem = wishlistRepository.save(item);
+        
+        // ⭐ Trigger Cache Eviction via Manager
+        wishlistDataManager.evictWishlistCache(username);
+        
+        return dtoMapper.toWishlistItemDTO(savedItem);
+    }
+
+    public List<WishlistItemDTO> getWishlist(String username){
+        User user = userRepository.findByUsername(username).orElseThrow();
+        // ⭐ Fetch from Cache Manager
+        return wishlistDataManager.getCachedWishlist(user);
+    }
+
+    public void removeFromWishlist(String username, Long id){
+        wishlistRepository.deleteById(id);
+        // ⭐ Trigger Cache Eviction via Manager
+        wishlistDataManager.evictWishlistCache(username);
+    }
+} 
+ 
+================================================================================ 
+FILE: C:\Users\manem\OneDrive\Desktop\workspace\cartify-app-backend\src\main\java\com\smartecart\util\DtoMapper.java 
+================================================================================ 
+package com.smartecart.util;
+
+import com.smartecart.dtos.*;
+import com.smartecart.entity.*;
+import org.springframework.stereotype.Component;
+import java.util.stream.Collectors;
+
+@Component
+public class DtoMapper {
+
+    public UserDTO toUserDTO(User user) {
+        UserDTO dto = new UserDTO();
+        dto.setId(user.getId());
+        dto.setUsername(user.getUsername());
+        dto.setRole(user.getRole().name().replace("ROLE_", ""));
+        dto.setAddress(user.getAddress());
+        dto.setPhone(user.getPhone());
+        dto.setLastActive(user.getLastActive());
+        return dto;
+    }
+
+    public ProductDTO toProductDTO(Product product) {
+        ProductDTO dto = new ProductDTO();
+        dto.setId(product.getId());
+        dto.setName(product.getName());
+        dto.setDescription(product.getDescription());
+        dto.setPrice(product.getPrice());
+        dto.setQuantity(product.getQuantity());
+        dto.setImageUrl(product.getImageUrl());
+        dto.setCategory(product.getCategory());
+        return dto;
+    }
+
+    public WishlistItemDTO toWishlistItemDTO(WishlistItem item) {
+        WishlistItemDTO dto = new WishlistItemDTO();
+        dto.setId(item.getId());
+        dto.setProduct(toProductDTO(item.getProduct()));
+        return dto;
+    }
+
+    public OrderResponse toOrderResponse(Order order) {
+        OrderResponse res = new OrderResponse();
+        res.setOrderId(order.getId());
+        res.setUserId(order.getUserId()); // ⭐ ADDED: Map the userId
+        res.setTotalAmount(order.getTotalAmount());
+        res.setStatus(order.getStatus().name());
+        res.setCreatedAt(order.getCreatedAt());
+        res.setShippingAddress(order.getShippingAddress());
+        res.setPhone(order.getPhone());
+
+        res.setItems(order.getItems().stream().map(item -> {
+            OrderItemDTO dto = new OrderItemDTO();
+            dto.setProductName(item.getProduct().getName());
+            dto.setQuantity(item.getQuantity());
+            dto.setUnitPrice(item.getPrice());
+            return dto;
+        }).collect(Collectors.toList()));
+
+        return res;
+    }
+} 
+ 
+================================================================================ 
+FILE: C:\Users\manem\OneDrive\Desktop\workspace\cartify-app-backend\src\main\resources\application.properties 
+================================================================================ 
+spring.application.name=smart-ecommerce-cart-management-system
+server.port=8080
+
+
+spring.sql.init.mode=always
+# MySQL
+#spring.datasource.url=jdbc:mysql://localhost:3306/ecommerce_db?useSSL=false&serverTimezone=UTC
+spring.datasource.url=jdbc:mysql://localhost:3306/ecommerce_db?allowPublicKeyRetrieval=true&useSSL=false
+spring.datasource.username=root
+spring.datasource.password=toor
+spring.datasource.driver-class-name=com.mysql.cj.jdbc.Driver
+
+# JPA
+spring.jpa.database-platform=org.hibernate.dialect.MySQLDialect
+#spring.jpa.hibernate.ddl-auto=create
+spring.jpa.hibernate.ddl-auto=update
+spring.jpa.defer-datasource-initialization=true
+
+#spring.jpa.show-sql=true
+#spring.jpa.properties.hibernate.format_sql=true
+
+# JWT
+jwt.secret=smartEcommerceJwtSecretKeyForAuthentication2026Secure
+
+#used to test jwt autoexpiration after 60Kms = 1minutes, 36lkhs ms = 60minutes
+jwt.expiration=3600000 
+#jwt.expiration=60000
+
+#cache
+spring.redis.host=localhost
+spring.redis.port=6379
+# Add a connection timeout for Redis to prevent hanging
+spring.data.redis.timeout=2000
+#spring.cache.redis.enable-statistics=false
+
+
+cart.redis.enabled=false
+
+# HikariCP
+spring.datasource.hikari.maximum-pool-size=10
+spring.datasource.hikari.minimum-idle=5
+spring.datasource.hikari.idle-timeout=30000
+spring.datasource.hikari.connection-timeout=20000
+spring.datasource.hikari.max-lifetime=1800000
+
+# Logging
+logging.level.org.springframework.security=DEBUG
+logging.level.org.hibernate.SQL=DEBUG
+
+# CORS
+#spring.mvc.cors.allowed-origins=http://localhost:3000
+#spring.mvc.cors.allowed-methods=GET,POST,PUT,DELETE
+#spring.mvc.cors.allowed-headers=* 
+ 
+================================================================================ 
+FILE: C:\Users\manem\OneDrive\Desktop\workspace\cartify-app-backend\src\test\java\com\smartecart\SmartEcommerceCartManagementSystemApplicationTests.java 
+================================================================================ 
+package com.smartecart;
+
+import org.junit.jupiter.api.Test;
+import org.springframework.boot.test.context.SpringBootTest;
+
+@SpringBootTest
+class SmartEcommerceCartManagementSystemApplicationTests {
+
+	@Test
+	void contextLoads() {
+	}
+
+}
+ 
+ 
